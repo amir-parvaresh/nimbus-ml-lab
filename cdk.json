@@ -1,0 +1,8 @@
+{
+  "app": "python app.py",
+  "context": {
+    "prefix": "nimbus",
+    "chunking": "hierarchical",
+    "endpointInstanceType": "ml.m5.large"
+  }
+}
