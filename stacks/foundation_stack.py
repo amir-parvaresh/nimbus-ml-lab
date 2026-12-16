@@ -182,10 +182,8 @@ class FoundationStack(cdk.Stack):
             default_user_settings=sagemaker.CfnDomain.UserSettingsProperty(
                 execution_role=self.sm_role.role_arn,
                 studio_web_portal="ENABLED",
-                canvas_app_settings=sagemaker.CfnDomain.CanvasAppSettingsProperty(
-                    workspace_settings=sagemaker.CfnDomain.WorkspaceSettingsProperty(
-                        s3_artifact_path=f"s3://{self.bucket.bucket_name}/canvas/"),
-                ),
+                # Canvas stores its artefacts in the default sagemaker-<region>-<account> bucket
+                # (CloudFormation/CDK have no CanvasAppSettings on AWS::SageMaker::Domain).
             ),
         )
         domain.apply_removal_policy(cdk.RemovalPolicy.DESTROY)

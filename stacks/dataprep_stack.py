@@ -68,11 +68,22 @@ class DataPrepStack(cdk.Stack):
         })
 
         # -------------------------------------------------------- DataBrew
+        # S3 access is an *inline* policy on the role (not bucket.grant_read_write, which
+        # creates a separate DefaultPolicy resource). The DataBrew job validates S3 access
+        # when it is created, so the permissions must exist as soon as the role does.
         brew_role = iam.Role(
             self, "DataBrewRole", assumed_by=iam.ServicePrincipal("databrew.amazonaws.com"),
             managed_policies=[iam.ManagedPolicy.from_aws_managed_policy_name(
-                "service-role/AWSGlueDataBrewServiceRole")])
-        bucket.grant_read_write(brew_role)
+                "service-role/AWSGlueDataBrewServiceRole")],
+            inline_policies={"LabBucketAccess": iam.PolicyDocument(statements=[
+                iam.PolicyStatement(
+                    actions=["s3:GetObject", "s3:GetObjectVersion", "s3:PutObject",
+                             "s3:DeleteObject", "s3:AbortMultipartUpload"],
+                    resources=[bucket.arn_for_objects("*")]),
+                iam.PolicyStatement(
+                    actions=["s3:ListBucket", "s3:GetBucketLocation"],
+                    resources=[bucket.bucket_arn]),
+            ])})
         self.brew_role = brew_role
 
         dataset = cfn(self, "BrewDataset", "AWS::DataBrew::Dataset", {
@@ -94,6 +105,7 @@ class DataPrepStack(cdk.Stack):
             "JobSample": {"Mode": "FULL_DATASET"},
         })
         profile_job.add_dependency(dataset)
+        profile_job.node.add_dependency(brew_role)
 
         steps = [{"Action": {"Operation": "DELETE_DUPLICATE_ROWS"}}]
         for col in ["InternetService", "Contract", "PaymentMethod"]:

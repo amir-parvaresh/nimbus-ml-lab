@@ -9,6 +9,7 @@ import aws_cdk as cdk
 IMAGE_REGISTRY = {
     "us-east-1": {"framework": "683313688378", "model_monitor": "156813124566"},
     "us-west-2": {"framework": "246618743249", "model_monitor": "159807026194"},
+    "eu-central-1": {"framework": "492215442770", "model_monitor": "048819808253"},
 }
 
 ENDPOINT_NAME = "nimbus-churn-endpoint"

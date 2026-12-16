@@ -16,7 +16,8 @@ from _lab import output
 sm = boto3.client("sagemaker")
 s3 = boto3.client("s3")
 region = boto3.session.Session().region_name
-IMAGE_ACCOUNTS = {"us-east-1": "156813124566", "us-west-2": "159807026194"}
+IMAGE_ACCOUNTS = {"us-east-1": "156813124566", "us-west-2": "159807026194",
+                  "eu-central-1": "048819808253"}
 IMAGE = f"{IMAGE_ACCOUNTS[region]}.dkr.ecr.{region}.amazonaws.com/sagemaker-model-monitor-analyzer"
 
 bucket = output("NimbusFoundation", "BucketName")
